@@ -34,3 +34,7 @@ python3 -m http.server --directory dist 8000
 ```
 
 Adapted from Statistics Canada under the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) and Immigration, Refugees and Citizenship Canada under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). These agencies have not endorsed this analysis.
+
+## Source interruptions
+
+An IRCC connection timeout can leave the Statistics Canada portion available. After verifying the prior edition checksum the collector can preserve the last good permit series while updating enrolment. The page flags that condition. The IRCC check date stays unchanged and the shared check date is the earlier of the two successful checks. An unreadable or incomplete workbook still fails validation. Scheduled weekly retries give both sources a chance to recover without losing changes.

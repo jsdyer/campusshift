@@ -143,6 +143,7 @@ async function openEdition(i,initial){
  data=await load('./data/history/'+selected.file);schools=data.enrolment.places;permits=data.permits;
  txt('status',amount(selected.institutions)+' institutions · Fall '+academic(data.enrolment.years[0])+' to '+academic(selected.academic_year)+' · IRCC through '+permits.through);
  txt('capture','Edition first recorded '+selected.checked_at.slice(0,10)+' UTC · '+amount(selected.permit_rows)+' IRCC institution records. Last successful check '+checked.checked_at.slice(0,10)+' UTC.');
+ if(checked.ircc_cached)txt('status',$('status').textContent+' · IRCC unavailable at last attempt. Showing the file checked '+checked.ircc_checked_at.slice(0,10)+'.');
  $('examples').replaceChildren();
  for(const [key,title] of Object.entries(data.presets)){
   const button=node('button',title);button.dataset.id=key;button.onclick=()=>selectSchool(key);$('examples').append(button);

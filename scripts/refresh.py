@@ -150,7 +150,7 @@ def match(s,p,config):
         matches=lookup[x['region'],normal(search)]
         if len(matches)==1:x['permit']=matches[0]
 
-def publish(s,p,raw,now,folder=DATA,config=CFG):
+def publish(s,p,raw,now,folder=DATA,config=CFG,permit_check=None):
     match(s,p,config)
     count=sum(not x['aggregate'] for x in s['places'].values())
     dlis=sum(x['kind']!='Total' for x in p['items'])
@@ -169,13 +169,17 @@ def publish(s,p,raw,now,folder=DATA,config=CFG):
     items=json.loads(log.read_bytes()) if log.exists() else []
     blob=compact(data)
     stamp=dict(checked_at=now,institutions=count,permit_rows=dlis,academic_year=max(s['years']),permits_through=p['through'],sha256=digest(blob),source_sha256=raw)
+    stamp.update(statcan_checked_at=now,ircc_checked_at=permit_check or now,ircc_cached=permit_check is not None)
+    # Never attribute a new check time to stored IRCC figures.
+    if permit_check:
+        stamp['checked_at']=min(permit_check,now)
     if not items or items[-1]['sha256']!=stamp['sha256']:
         # Preserve even the first edition as an immutable copy.
         filename=stamp['sha256']+'.json'
         archive=history/filename
         if archive.exists():check(archive.read_bytes()==blob,'invalid archived edition')
         else:archive.write_bytes(blob)
-        items.append(dict(stamp,file=filename))
+        items.append(dict(stamp,file=filename,checked_at=now))
     def replace(file,payload):
         pending=file.with_suffix('.pending')
         pending.write_bytes(payload)
@@ -187,15 +191,27 @@ def publish(s,p,raw,now,folder=DATA,config=CFG):
 
 def main():
     with tempfile.TemporaryDirectory() as td:
-        paths={}
-        for key in ('statcan','ircc'):
+        raw={}
+        def download(key):
             f=Path(td)/key
-            subprocess.run(['curl','--fail','--silent','--show-error','--location','--proto','=https','--retry','2','--max-time','360','-o',str(f),CFG[key]],check=True)
-            paths[key]=f
-        raw={k:digest(v.read_bytes()) for k,v in paths.items()}
-        s=statcan(paths['statcan'])
-        p=permits(worksheet(paths['ircc']))
-        publish(s,p,raw,datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
-
+            subprocess.run(['curl','--fail','--silent','--show-error','--location','--proto','=https','--retry','2','--connect-timeout','15','--max-time','360','-o',str(f),CFG[key]],check=True)
+            raw[key]=digest(f.read_bytes())
+            return f
+        enrolment=statcan(download('statcan'))
+        cached=None
+        try:
+            xlsx=download('ircc')
+        except subprocess.CalledProcessError as err:
+            if err.returncode not in (6,7,28,56):raise
+            status=json.loads((DATA/'status.json').read_bytes())
+            edition=(DATA/'edition.json').read_bytes()
+            check(digest(edition)==status['sha256'],'Invalid cached edition')
+            data=json.loads(edition)['permits']
+            cached=status.get('ircc_checked_at',status['checked_at'])
+            raw['ircc']=status['source_sha256']['ircc']
+            print('::warning::IRCC connection failed. Keeping validated permit data checked '+cached)
+        else:
+            data=permits(worksheet(xlsx))
+        publish(enrolment,data,raw,datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),permit_check=cached)
 if __name__=='__main__':
     main()

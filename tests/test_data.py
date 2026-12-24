@@ -43,3 +43,14 @@ class Archive(unittest.TestCase):
             p['through']='2000-01'
             with self.assertRaises(ValueError):save()
             self.assertEqual(current,(folder/'edition.json').read_bytes())
+
+class PartialCheck(unittest.TestCase):
+    def test_stored_permits_keep_original_date(self):
+        data=json.loads((r.DATA/'edition.json').read_bytes())
+        with tempfile.TemporaryDirectory() as temp,contextlib.redirect_stdout(io.StringIO()):
+            root=Path(temp)
+            r.publish(data['enrolment'],data['permits'],{},'2027-02-01',folder=root,permit_check='2027-01-01')
+            s=json.loads((root/'status.json').read_text())
+            self.assertTrue(s['ircc_cached'])
+            self.assertEqual(s['checked_at'],'2027-01-01')
+            self.assertEqual(s['statcan_checked_at'],'2027-02-01')
