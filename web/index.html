@@ -1,40 +1,82 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Compare enrolment and study permits at Canadian colleges and universities · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<a class="skip" href="#main">Skip to content</a>
+<header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#permits">Study permits</a><a href="#notes">Sources</a></nav></header>
+<main id="main">
+<section class="mast">
+<div><p class="cap">Postsecondary education &nbsp; / &nbsp; Canada</p>
+<h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p>
+{{COMMITMENTS}}</div>
+<svg viewBox="0 0 350 150" fill="none" aria-hidden="true" class="school">
+<circle cx="226" cy="72" r="64" fill="#ffbe70"/>
+<g stroke="#718ad4" opacity=".5"><path d="M2 35H346M2 66H346M2 96H346M2 126H346M35 5V146M91 5V146M147 5V146M203 5V146M259 5V146M315 5V146"/></g>
+<path d="M22 136V90H70L70 73L161 28L252 73V90H324V136Z" fill="#142d62" stroke="#bae5ff" stroke-width="2"/>
+<g stroke="#bae5ff" stroke-width="3"><path d="M71 83H251M70 130H252M61 137H261M50 144H272M161 28V4M86 89V124M116 89V124M146 89V124M176 89V124M206 89V124M236 89V124"/><circle cx="161" cy="59" r="12"/><path d="M160 51V60H167M35 100H56M268 100H310M35 111H56M268 111H310M35 122H56M268 122H310"/></g>
+<path d="M162 3L195 12L162 20Z" fill="#48e0ce"/></svg>
+</section>
+<p id="status" role="status">Opening saved records…</p>
+<noscript>Enable JavaScript to compare these tables, or open the original files below.</noscript>
+<div id="explorer" hidden>
+<section class="finder">
+<div class="inputs">
+<label>Search schools or places<input id="search" type="search" autocomplete="off" placeholder="Try Dalhousie, KPU or Ontario"></label>
+<label>Institution or area<select id="place"></select></label>
+<label>From<select id="start"></select></label>
+<label>To<select id="end"></select></label>
+</div>
+<div class="choices" id="examples"></div>
+<p id="matches" role="status"></p>
+</section>
+<section class="card" id="focus" aria-labelledby="subject">
+<div class="line"><p class="cap" id="placeMeta"></p><a id="share" href="#">Copy comparison link</a></div>
+<h2 id="subject"></h2><p id="caution" class="warn" hidden></p>
+<div class="split">
+<div><p class="cap" id="years"></p><div id="change"></div><p id="story" aria-live="polite"></p></div>
+<div><h3>Fall enrolments</h3><div class="legend"><span class="dom">Canadian</span><span class="int">International</span></div>
+<div id="trend" class="plot"></div><div class="range"><span id="low"></span><span>Choose a year to compare</span><span id="high"></span></div><p id="scale" class="fine"></p></div>
+</div>
+<div class="scroller"><table><caption>Program enrolments by student status</caption><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p class="fine">One person can enrol in multiple programs. Each fall count is rounded independently to a multiple of three, so totals can differ. A dash means the value is unavailable.</p>
+<div class="line"><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710023201">Statistics Canada · 37-10-0232-01</a><button id="csv">Download history CSV</button></div>
+<p id="evidence" class="fine"></p>
+</section>
+<section class="card" id="nearby">
+<div class="line"><h2 id="peerTitle">Across the province</h2><label>Order by<select id="sort"><option value="drop">Largest international decline</option><option value="gain">Largest international gain</option><option value="offset">Canadian gains covered a decline</option><option value="all">Largest overall growth</option></select></label></div>
+<p id="peerScope"></p><div class="scroller"><table><caption>Change in enrolments · choose a school to explore</caption><thead><tr><th>Institution</th><th>Canadian</th><th>International</th><th>Total</th></tr></thead><tbody id="peers"></tbody></table></div>
+<div class="line"><span id="peerCount" class="fine"></span><button id="expand">Show all</button></div>
+</section>
+<section class="card permit" id="permits">
+<p class="cap">A separate measure &nbsp; / &nbsp; IRCC</p><h2>When did study permits take effect?</h2>
+<p>Choose a designated learning institution. These are permit holders by effective date. Some may already be studying in Canada. The counts cannot establish how many enrolled or arrived.</p>
+<p id="matchNote"></p>
+<div class="inputs"><label>Search permit records<input id="permitSearch" type="search" placeholder="Filter by school or province"></label>
+<label>School or area<select id="dli"></select></label><label>Period<select id="period"></select></label></div>
+<p id="permitLabel"></p>
+<div id="permitChart"></div>
+<p class="fine" id="permitEvidence"></p>
+<div class="line"><a href="https://open.canada.ca/data/en/dataset/90115b00-f9b8-49e8-afa3-b4cff8facaee/resource/f49cfb41-2dfa-4376-b88e-32f45477c661">IRCC · permit holders by school</a><button id="pcsv">Download permit CSV</button></div>
+</section>
+</div>
+<section id="notes"><h2>Sources &amp; editions</h2>
+<label class="archive">Compare an archived edition<select id="edition"></select></label><p id="capture"></p>
+<details open><summary>How to read the counts</summary>
+<p><a href="https://www150.statcan.gc.ca/n1/tbl/csv/37100232-eng.zip">Statistics Canada enrolments (ZIP)</a> use a fall reporting date between September 30 and December 1. Institutions generally report at the parent level. Counts are rounded separately. See the <a href="https://www150.statcan.gc.ca/n1/daily-quotidien/261001/dq261001a-eng.htm">national release</a> for context. Enrolments outside the snapshot can be missed, especially in short programs. School mergers and reporting changes can affect comparisons. Ontario college reporting changed in 2015/16.</p>
+<p><a href="https://www.ircc.canada.ca/opendata-donneesouvertes/data/EN_ODP-TR-Study-DLI_name_PT_Inst_type.xlsx">IRCC permit holders (XLSX)</a> are published separately by year and month. Small values can be suppressed and counts are rounded to multiples of five. Annual totals come directly from IRCC because adding months can count a person more than once. Names are paired within the same province or territory using exact normalized text or a reviewed alias. You can select a different record.</p>
+<p>The Canadian change and the international change are calculated separately. When the international count drops, divide a positive Canadian gain by the size of that drop to see the percentage covered. Overall change uses the published totals, including unreported status. Nothing here isolates a policy effect.</p>
+<p>Adapted from Statistics Canada under the <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a> and IRCC under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. These agencies have not endorsed this analysis.</p></details>
+<p><a href="./data/edition.json">Current data JSON</a> · <a href="./data/history/index.json">Edition history and checksums</a> · <a href="{{SOURCE_URL}}">Source code</a></p>
+<p>Search terms stay in your browser. The share link includes selected record identifiers, years and the edition. Opening a source link visits the publisher.</p></section>
+<!-- common-use-links -->
+</main>
+<footer><nav><a href="https://coolcode.ca/tuitiontrail/">Tuition Trail</a><a href="https://coolcode.ca/processinghistory/">IRCC processing times</a><a href="https://coolcode.ca/drawledger/">Express Entry draws</a></nav>{{ISSUE_LINK}}</footer>
+</body></html>

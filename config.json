@@ -1,0 +1,8 @@
+{
+  "statcan": "https://www150.statcan.gc.ca/n1/tbl/csv/37100232-eng.zip",
+  "ircc": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/EN_ODP-TR-Study-DLI_name_PT_Inst_type.xlsx",
+  "presets": {"1":"Canada", "152":"Conestoga", "250":"Kwantlen", "12":"Cape Breton", "13":"Dalhousie", "227":"UBC"},
+  "aliases": {"152":"Conestoga College", "21":"Nova Scotia Community College"},
+  "minimum_institutions": 240,
+  "minimum_designated_rows": 1250
+}

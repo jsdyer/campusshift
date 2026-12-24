@@ -1,16 +1,30 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "campusshift",
+  "title": "Campus Shift",
+  "description": "Compare Canadian and international enrolments by college or university. Explore a separate history of study permit holders at each designated school.",
+  "category": "explorers",
+  "tags": [
+    "Canada",
+    "study permits",
+    "international students",
+    "university",
+    "college",
+    "IRCC",
+    "Cégep",
+    "Statistics Canada",
+    "enrolment",
+    "student cap",
+    "Conestoga",
+    "Kwantlen",
+    "Cape Breton"
+  ],
+  "icon": "chart-no-axes-combined",
+  "url": "/campusshift/",
+  "source": "https://github.com/jsdyer/campusshift",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Statistics Canada table 37-10-0232-01 reports fall program enrolments. IRCC publishes separate counts of study permit holders by designated learning institution."
   }
 }
